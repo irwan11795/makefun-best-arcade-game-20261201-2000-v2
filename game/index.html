@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NIGHTFALL DRAG — photoreal 1/4-mile night drag</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; height: 100%; overflow: hidden; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #f4f6f8; }
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1280px; height: 720px; margin-left: -640px; margin-top: -360px;
+    transform-origin: center center; overflow: hidden; background: #000;
+  }
+  #cv { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+  .panel {
+    position: absolute; background: rgba(6,8,12,0.82);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .label { font-size: 11px; letter-spacing: 2px; color: #aab4c0; font-weight: bold; }
+  /* --- top bar --- */
+  #topbar { position: absolute; left: 0; right: 0; top: 0; height: 66px; display: flex; }
+  #roundBox { position: absolute; left: 12px; top: 8px; width: 300px; }
+  #roundLabel { font-size: 22px; font-weight: 900; color: #ffd34d; letter-spacing: 1px; }
+  #rivalName { font-size: 15px; font-weight: bold; color: #fff; }
+  #posRow { font-size: 14px; margin-top: 2px; }
+  #posLabel { font-weight: 900; color: #2eff5e; font-size: 16px; }
+  #gapLabel { color: #fff; font-weight: bold; }
+  #distLabel, #raceClock { color: #aab4c0; font-size: 12px; font-weight: bold; }
+  #scoreBox { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); text-align: center; }
+  #score { font-family: "Arial Black", Arial, sans-serif; font-size: 36px; font-weight: 900; color: #fff; line-height: 1; text-shadow: 0 2px 0 #000, 0 0 18px rgba(255,180,0,0.35); }
+  #best { font-size: 12px; color: #aab4c0; font-weight: bold; letter-spacing: 1px; }
+  #scoreSub { font-size: 11px; color: #aab4c0; letter-spacing: 2px; font-weight: bold; }
+  #creditBox { position: absolute; right: 12px; top: 8px; width: 300px; text-align: right; }
+  #credits { font-size: 20px; letter-spacing: 2px; }
+  #nitroLabel { font-size: 13px; font-weight: 900; color: #29d8ff; letter-spacing: 1px; }
+  .meter { height: 10px; background: rgba(255,255,255,0.15); border-radius: 5px; overflow: hidden; margin-top: 3px; }
+  .meter > div { height: 100%; width: 0%; }
+  .minirow { display: flex; gap: 8px; margin-top: 4px; align-items: center; justify-content: flex-end; }
+  .minirow .label { font-size: 10px; }
+  .minirow .meter { flex: 1; height: 6px; }
+  /* --- side panels --- */
+  #leftPanel { left: 12px; top: 180px; width: 244px; }
+  #threatLine { font-size: 17px; font-weight: 900; color: #ff3b30; }
+  #counterLine { font-size: 15px; font-weight: bold; color: #2eff5e; margin-top: 4px; }
+  #choiceLine { font-size: 12px; color: #aab4c0; margin-top: 8px; line-height: 1.4; }
+  #rivalPanel { right: 12px; top: 180px; width: 244px; }
+  #rpName { font-size: 18px; font-weight: 900; color: #fff; }
+  #rpCar { font-size: 12px; color: #aab4c0; font-weight: bold; margin-top: 2px; }
+  #rpGap { font-size: 15px; font-weight: bold; color: #ffd34d; margin-top: 6px; }
+  #rpStatus { font-size: 16px; font-weight: 900; margin-top: 2px; }
+  #rpIntent { font-size: 12px; color: #aab4c0; margin-top: 6px; line-height: 1.4; }
+  /* --- checklist --- */
+  #checklist { left: 12px; top: 505px; width: 288px; }
+  #checklist .label { color: #ffd34d; }
+  #checklist div { font-size: 14px; font-weight: bold; margin-top: 4px; }
+  /* --- control strip --- */
+  #controls {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+    background: rgba(6,8,12,0.85); text-align: center;
+    font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #dfe6ec;
+    line-height: 26px;
+  }
+  #controls b { color: #ffd34d; }
+  /* --- centre banner --- */
+  #banner {
+    position: absolute; left: 50%; top: 300px; transform: translateX(-50%);
+    min-width: 420px; text-align: center; padding: 12px 28px;
+    background: rgba(6,8,12,0.88); border: 2px solid #2eff5e; border-radius: 12px;
+    display: none;
+  }
+  #bannerText { font-family: "Arial Black", Arial, sans-serif; font-size: 40px; font-weight: 900; }
+  #bannerSub { font-size: 15px; font-weight: bold; color: #fff; margin-top: 2px; }
+  /* --- overlays --- */
+  .overlay {
+    position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.45); z-index: 5;
+  }
+  .card {
+    background: rgba(6,8,12,0.92); border: 2px solid rgba(255,211,77,0.6);
+    border-radius: 14px; padding: 28px 36px; text-align: center; max-width: 720px;
+  }
+  .card h1 { font-family: "Arial Black", Arial, sans-serif; font-size: 52px; color: #ffd34d; letter-spacing: 2px; }
+  .card h2 { font-family: "Arial Black", Arial, sans-serif; font-size: 40px; color: #ffd34d; letter-spacing: 2px; }
+  .card p { font-size: 16px; line-height: 1.55; color: #dfe6ec; margin-top: 10px; }
+  .card .keys { font-size: 15px; font-weight: bold; color: #fff; margin-top: 14px; line-height: 1.8; }
+  .card .keys b { color: #ffd34d; }
+  .big-score { font-family: "Arial Black", Arial, sans-serif; font-size: 64px; color: #fff; line-height: 1.1; }
+  .stats { font-size: 16px; font-weight: bold; color: #dfe6ec; line-height: 1.9; margin-top: 8px; }
+  .stats span { color: #ffd34d; }
+  #goStandings { margin-top: 12px; text-align: left; display: inline-block; min-width: 420px; }
+  .stand-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; padding: 3px 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .stand-row.you { color: #ffd34d; }
+  .press-r { margin-top: 16px; font-size: 17px; font-weight: 900; letter-spacing: 2px; color: #2eff5e; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+
+  <div id="hudChrome">
+    <div id="topbar">
+      <div id="roundBox" class="panel">
+        <div id="roundLabel">ROUND 1/12</div>
+        <div id="rivalName">VS ROOKIE RAY #21</div>
+        <div id="posRow"><span id="posLabel">—</span> &nbsp;<span id="gapLabel">—</span><br>
+        <span id="distLabel">0 m / 402 m</span> &nbsp;·&nbsp; <span id="raceClock">STAGING</span></div>
+      </div>
+      <div id="scoreBox">
+        <div id="score">0</div>
+        <div id="best">BEST 0</div>
+        <div id="scoreSub">12 RIVALS · 1/4 MILE · 5 GEARS</div>
+      </div>
+      <div id="creditBox" class="panel">
+        <div class="label">CREDITS</div>
+        <div id="credits">🔥🔥🔥</div>
+        <div id="nitroLabel">NITRO 0%</div>
+        <div class="meter"><div id="nitroFill"></div></div>
+        <div class="minirow"><span class="label">GRIP</span><div class="meter"><div id="gripFill" style="background:#2eff5e"></div></div></div>
+        <div class="minirow"><span class="label">HEAT</span><div class="meter"><div id="heatFill" style="background:#ff3b30"></div></div></div>
+      </div>
+    </div>
+
+    <div id="leftPanel" class="panel">
+      <div class="label">THREAT → COUNTER</div>
+      <div id="threatLine">⚠ RED LIGHT</div>
+      <div id="counterLine">→ WAIT FOR GREEN</div>
+      <div id="choiceLine">NEXT: BEAT THE TREE, THEN THE RIVAL</div>
+    </div>
+
+    <div id="rivalPanel" class="panel">
+      <div class="label">RIVAL</div>
+      <div id="rpName">ROOKIE RAY #21</div>
+      <div id="rpCar">hatch kuning · ET 14.80 s</div>
+      <div id="rpGap">GAP +0.0 m</div>
+      <div id="rpStatus">NOSE TO NOSE</div>
+      <div id="rpIntent">WAITING ON THE TREE</div>
+    </div>
+
+    <div id="checklist" class="panel">
+      <div class="label">ROUND OBJECTIVES</div>
+      <div id="ckHoleshot">☐ HOLESHOT (0.15–0.30 s)</div>
+      <div id="ckPerfect">☐ 4 PERFECT SHIFTS (0/4)</div>
+      <div id="ckWin">☐ WIN THE ROUND</div>
+      <div id="ckTop">☐ TOP SPEED 270+ km/h</div>
+      <div id="ckNitro">☐ BURN NITRO (N)</div>
+    </div>
+
+    <div id="controls"><b>SPACE</b> LAUNCH &nbsp;·&nbsp; <b>↑ / SHIFT</b> SHIFT GEAR &nbsp;·&nbsp; <b>N</b> NITRO &nbsp;·&nbsp; <b>P</b> PAUSE &nbsp;·&nbsp; <b>R</b> RESTART</div>
+  </div>
+
+  <div id="banner"><div id="bannerText">WIN</div><div id="bannerSub"></div></div>
+
+  <div id="titlePanel" class="overlay">
+    <div class="card">
+      <h1>NIGHTFALL DRAG</h1>
+      <p>Twelve named rivals. One quarter mile. One perfect launch.<br>
+      <b style="color:#ffd34d">HOLESHOT</b> — react in 0.15–0.30 s on the green and take <b style="color:#ffd34d">+500</b> and a full NITRO tank.</p>
+      <div class="keys"><b>SPACE</b> launch on green &nbsp;·&nbsp; <b>↑ / SHIFT</b> shift at 7400–8800 rpm for PERFECT &nbsp;·&nbsp; <b>N</b> burn nitro<br>
+      Beat the rival to 402 m. Lose a round, lose a credit. Three credits. Twelve rounds.</div>
+      <p style="color:#ffd34d;font-weight:900;letter-spacing:2px">PRESS SPACE TO STAGE</p>
+    </div>
+  </div>
+
+  <div id="pausePanel" class="overlay">
+    <div class="card">
+      <h2>PAUSED</h2>
+      <p>Press <b style="color:#ffd34d">P</b> to resume, <b style="color:#ffd34d">R</b> to restart the night.</p>
+    </div>
+  </div>
+
+  <div id="gameoverPanel" class="overlay">
+    <div class="card">
+      <h2>NIGHT CHAMPION</h2>
+      <div class="label" style="margin-top:6px">FINAL SCORE</div>
+      <div class="big-score" id="goScore">0</div>
+      <div class="stats">
+        <span id="goWins">0/12 ROUNDS WON</span> &nbsp;·&nbsp; <span id="goReaction">BEST REACTION —</span><br>
+        <span id="goPerfect">PERFECT SHIFTS 0/0</span> &nbsp;·&nbsp; <span id="goTop">TOP SPEED 0 km/h</span>
+      </div>
+      <div id="goStandings"></div>
+      <div class="press-r">PRESS R TO RACE AGAIN</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
